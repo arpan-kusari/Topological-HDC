@@ -20,6 +20,7 @@ from topo_hdc.data import (
     load_mnist,
     load_emnist,
     load_medmnist,
+    load_svhn,
     stratified_train_val_split,
     batch_rgb_to_grayscale,
 )
@@ -90,6 +91,17 @@ def _load_data(cfg):
             y_train,
             val_frac=cfg.run.val_split,
         )
+    elif cfg.data.dataset == "svhn":
+        X_train, y_train, X_test, y_test = load_svhn()
+        
+        X_train, y_train, X_val, y_val = stratified_train_val_split(
+            X_train,
+            y_train,  
+            val_frac=cfg.run.val_split,
+        )
+        X_train = batch_rgb_to_grayscale(X_train)
+        X_val = batch_rgb_to_grayscale(X_val)
+        X_test = batch_rgb_to_grayscale(X_test)
 
     elif cfg.data.dataset == "medmnist":
         (
@@ -101,16 +113,10 @@ def _load_data(cfg):
             y_test,
         ) = load_medmnist()
 
+
         X_train = batch_rgb_to_grayscale(X_train)
         X_val = batch_rgb_to_grayscale(X_val)
         X_test = batch_rgb_to_grayscale(X_test)
-
-    elif cfg.data.dataset == "svhn":
-        raise NotImplementedError(
-            "The supplied run module does not define/import load_svhn "
-            "or svhn_normalize_for_hog. Add your SVHN loader and create "
-            "a training/validation split before enabling this branch."
-        )
 
     else:
         raise ValueError(f"Unsupported dataset: {cfg.data.dataset}")
